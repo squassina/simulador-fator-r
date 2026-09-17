@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Simulador de Fator R para comparar cenários do Simples Nacional entre os Anexos III e V em 12 meses.">
+<meta property="og:title" content="Simulador Fator R — Anexo III × V">
+<meta property="og:description" content="Compare o impacto estimado de pró-labore, Fator R, DAS, INSS e IRRF em cenários dos Anexos III e V.">
+<title>Simulador Fator R — Anexo III × V</title>
+<style>
+:root{
+  --bg:#f5f7fa;--surface:#fff;--text:#17202a;--muted:#5f6b7a;--border:#d8dee8;
+  --border-soft:#e8ecf1;--input:#b8c0cc;--primary:#1769aa;--primary-hover:#12588f;
+  --secondary:#e8edf3;--secondary-text:#17202a;--good-bg:#eaf6ec;--good-border:#9ac7a1;--good-text:#155724;
+  --warn-bg:#fff4e5;--warn-border:#e4b36a;--warn-text:#7a4b00;--focus:#1769aa;
+  --radius:12px;--gap:14px;--pad:20px;
+}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;line-height:1.35}
+main.wrap{max-width:1180px;margin:24px auto;padding:0 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.field label{display:block;font-weight:bold;margin-bottom:6px}
+.field input{width:100%;padding:12px;border:1px solid var(--input);border-radius:8px;font-size:16px;background:#fff;color:var(--text)}
+.field input:focus,button:focus{outline:3px solid rgba(23,105,170,.22);outline-offset:1px;border-color:var(--focus)}
+.field .hint{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+button{padding:12px 18px;border:0;border-radius:8px;background:var(--primary);color:#fff;font-weight:bold;cursor:pointer;margin-top:14px}
+button:hover{background:var(--primary-hover)}
+button.secondary{background:var(--secondary);color:var(--secondary-text)}
+.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.box{border:1px solid var(--border);border-radius:10px;padding:16px;background:var(--surface)}
+.box h3{margin-top:0}.muted,.note{color:var(--muted);font-size:13px}.note{margin-top:10px}
+table{width:100%;border-collapse:collapse;margin-top:10px}td{padding:8px;border-bottom:1px solid var(--border-soft);vertical-align:top}td:last-child{text-align:right;white-space:nowrap}
+tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.result.good{background:var(--good-bg);border-color:var(--good-border);color:var(--good-text)}.result.warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-text)}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:bold;background:#eef2f6;color:var(--text);margin-left:6px}.badge.good{background:var(--good-bg);color:var(--good-text)}.badge.warn{background:var(--warn-bg);color:var(--warn-text)}
+.highlight{font-size:18px;font-weight:bold}.error{display:none;margin-top:12px;padding:10px 12px;border-radius:8px;background:#fff0f0;border:1px solid #d99;color:#8a1f1f}.error.show{display:block}
+@media(max-width:900px){.compare{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.grid,.compare{grid-template-columns:1fr}main.wrap{margin-top:12px;padding:0 10px}.card{padding:16px}}
+.view-toggle{display:flex;gap:8px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.view-toggle button{margin-top:0;padding:8px 12px}
+.view-toggle button.active{background:var(--primary);color:#fff}
+.view-toggle button:not(.active){background:var(--secondary);color:var(--secondary-text)}
+@media print{
+  form,button,.hint,.note,.view-toggle{display:none !important}
+  .card{border:none;padding:0;margin-bottom:24px}
+  body{background:#fff}
+  main.wrap{max-width:none;margin:0;padding:0}
+  .compare{grid-template-columns:repeat(3,1fr)}
+  .box{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="card" aria-labelledby="titulo">
+<h1 id="titulo">Simulador Fator R — Anexo III × Anexo V</h1>
+<p>Informe os totais acumulados dos <b>últimos 12 meses</b>. O simulador compara a situação atual com dois cenários: <b>Anexo V com 1 salário mínimo de pró-labore</b> e <b>Anexo III com Fator R de 28%</b>.</p>
+</section>
+
+<section class="card" aria-labelledby="entradas">
+<h2 id="entradas">1. Dados dos últimos 12 meses</h2>
+<form id="formCalculo">
+<div class="grid">
+<div class="field"><label for="rbt">Receita Bruta total 12m (R$)</label><input id="rbt" name="rbt" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 600.000,00" aria-describedby="rbtHint" required><span id="rbtHint" class="hint">Aceita valores em formato brasileiro, como 600.000,00.</span></div>
+<div class="field"><label for="folha">Folha/pró-labore considerado no Fator R — 12m (R$)</label><input id="folha" name="folha" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 150.000,00" aria-describedby="folhaHint" required><span id="folhaHint" class="hint">Usado para calcular o Fator R atual. Para o cenário atual, o valor é tratado como folha/pró-labore informado.</span></div>
+</div>
+<button id="calcular" type="submit">Calcular comparação</button>
+<button id="limpar" type="button" class="secondary">Limpar</button>
+<div id="erro" class="error" role="alert" aria-live="polite"></div>
+<p class="note">O valor informado de folha/pró-labore é usado para calcular o Fator R atual e, nesta simulação simplificada, tratado como pró-labore para estimar os tributos e o valor residual.</p>
+</form>
+</section>
+
+<section class="card" aria-labelledby="comparacao">
+<h2 id="comparacao">2. Comparação dos cenários</h2>
+<div class="view-toggle" role="group" aria-label="Período de visualização">
+  <span class="muted">Visualização:</span>
+  <button id="btnAnual" type="button" class="active" aria-pressed="true">Anual</button>
+  <button id="btnMensal" type="button" aria-pressed="false">Mensal</button>
+  <button id="imprimir" type="button" class="secondary">Gerar relatório / imprimir</button>
+</div>
+<div class="compare">
+<article class="box" aria-labelledby="atualTitulo">
+<h3 id="atualTitulo">Situação atual</h3>
+<p><b>Hipótese:</b> usa a folha/pró-labore informada e determina o enquadramento pelo Fator R.</p>
+<table><tbody>
+<tr><td>Receita Bruta</td><td id="aReceita">—</td></tr>
+<tr><td>Folha/pró-labore</td><td id="aFolha">—</td></tr>
+<tr><td>Fator R atual</td><td id="aFator">—</td></tr>
+<tr><td>Enquadramento estimado</td><td id="aAnexo">—</td></tr>
+<tr><td>DAS estimado</td><td id="aDas">—</td></tr>
+<tr><td>INSS estimado sobre pró-labore</td><td id="aInss">—</td></tr>
+<tr><td>IRRF estimado</td><td id="aIrrf">—</td></tr>
+<tr class="total"><td>Total de tributos pagos</td><td id="aTributos">—</td></tr>
+<tr class="total"><td>Valor residual após tributos e pró-labore*</td><td id="aLucro">—</td></tr>
+<tr class="total"><td>Valor residual + pró-labore</td><td id="aTotal">—</td></tr>
+</tbody></table>
+<p class="note">* A situação atual trata a folha informada como pró-labore para fins de estimativa. Se houver empregados na folha, INSS/IRRF e o valor residual real deverão ser recalculados com a composição efetiva.</p>
+</article>
+
+<article class="box" aria-labelledby="vTitulo">
+<h3 id="vTitulo">Anexo V</h3>
+<p><b>Hipótese:</b> 1 salário mínimo de pró-labore + retirada do valor residual.</p>
+<table><tbody>
+<tr><td>Receita Bruta</td><td id="vReceita">—</td></tr>
+<tr><td>Pró-labore</td><td id="vPL">—</td></tr>
+<tr><td>Fator R do cenário</td><td id="vFator">—</td></tr>
+<tr><td>DAS Anexo V</td><td id="vDas">—</td></tr>
+<tr><td>INSS sobre pró-labore</td><td id="vInss">—</td></tr>
+<tr><td>IRRF 2026</td><td id="vIrrf">—</td></tr>
+<tr class="total"><td>Total de tributos pagos</td><td id="vTributos">—</td></tr>
+<tr class="total"><td>Valor residual após tributos e pró-labore*</td><td id="vLucro">—</td></tr>
+<tr class="total"><td>Valor residual + pró-labore</td><td id="vTotal">—</td></tr>
+</tbody></table>
+</article>
+
+<article class="box" aria-labelledby="iTitulo">
+<h3 id="iTitulo">Anexo III</h3>
+<p><b>Hipótese:</b> Fator R fixado em 28%. O pró-labore/folha é calculado automaticamente.</p>
+<table><tbody>
+<tr><td>Receita Bruta</td><td id="iReceita">—</td></tr>
+<tr><td>Pró-labore</td><td id="iFolha">—</td></tr>
+<tr><td>Fator R do cenário</td><td id="iFator">—</td></tr>
+<tr><td>DAS Anexo III</td><td id="iDas">—</td></tr>
+<tr><td>INSS sobre pró-labore*</td><td id="iInss">—</td></tr>
+<tr><td>IRRF 2026*</td><td id="iIrrf">—</td></tr>
+<tr class="total"><td>Total de tributos pagos</td><td id="iTributos">—</td></tr>
+<tr class="total"><td>Valor residual após tributos e pró-labore*</td><td id="iLucro">—</td></tr>
+<tr class="total"><td>Valor residual + pró-labore</td><td id="iTotal">—</td></tr>
+</tbody></table>
+</article>
+</div>
+<div id="resultado" class="box result" role="status" aria-live="polite">Preencha os dados e clique em Calcular comparação.</div>
+<p class="note">* Os valores de residual/distribuição são uma visão econômica do cenário, não uma garantia de isenção de IRPF. A distribuição isenta depende da forma de apuração e escrituração contábil e das regras vigentes. O cenário III pressupõe que a folha/pró-labore necessária para 28% possa ser efetivamente praticada.</p>
+</section>
+
+<section class="card" aria-labelledby="premissas">
+<h2 id="premissas">Premissas tributárias</h2>
+<p class="note">Salário mínimo usado: <b>R$ 1.621,00/mês</b>. DAS, INSS e IRRF são estimativas. O IRRF usa as regras mensais de 2026, sem dependentes ou pensão. A composição legal do Fator R deve ser confirmada conforme a atividade e o período fiscal.</p>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+
+// Parâmetros sujeitos a atualização anual ficam centralizados aqui.
+var CONFIG={
+  ano:2026,
+  salarioMinimo:1621,
+  tetoInss:8475.55,
+  inssAliquota:0.11,
+  fatorRMinimo:0.28,
+  anexos:{
+    III:[[180000,.06,0],[360000,.112,9360],[720000,.135,17640],[1800000,.16,35640],[3600000,.21,125640],[4800000,.33,648000]],
+    V:[[180000,.155,0],[360000,.18,4500],[720000,.195,9900],[1800000,.205,17100],[3600000,.23,62100],[4800000,.305,540000]]
+  },
+  irrf:{
+    deducaoMinima:607.20,
+    faixas:[[2428.80,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]],
+    reducao:{limiteIntegral:5000,limiteParcial:7350,base:978.62,coeficiente:.133145}
+  }
+};
+
+function el(id){return document.getElementById(id);}
+function money(n){return Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function pct(n){return (n*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';}
+function parseMoney(value){
+  var s=String(value||'').trim().replace(/R\$/gi,'').replace(/\s/g,'');
+  if(!s)return 0;
+  // Aceita 600000, 600000.50, 600.000,50 e 600.000.
+  if(s.indexOf(',')>=0){s=s.replace(/\./g,'').replace(',','.');}
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)){s=s.replace(/\./g,'');}
+  var n=Number(s);
+  return isFinite(n)&&n>=0?n:NaN;
+}
+function formatInput(input){
+  var n=parseMoney(input.value);
+  if(isFinite(n)) input.value=money(n);
+}
+function faixa(r,t){for(var i=0;i<t.length;i++)if(r<=t[i][0])return t[i];return t[t.length-1];}
+function dasAnual(rbt,t){var b=faixa(rbt,t),ef=(rbt*b[1]-b[2])/rbt;return {ef:ef,tax:rbt*ef};}
+function inssMensal(pl){return Math.min(pl,CONFIG.tetoInss)*CONFIG.inssAliquota;}
+function irrfMensal(pl){
+  var prev=inssMensal(pl),ded=Math.max(prev,CONFIG.irrf.deducaoMinima),base=Math.max(0,pl-ded),x=0;
+  var f=CONFIG.irrf.faixas;
+  for(var i=0;i<f.length;i++){if(base<=f[i][0]){x=base*f[i][1]-f[i][2];break;}}
+  x=Math.max(0,x);
+  var red=0,r=CONFIG.irrf.reducao;
+  if(pl<=r.limiteIntegral)red=x;
+  else if(pl<=r.limiteParcial)red=Math.min(x,Math.max(0,r.base-r.coeficiente*pl));
+  return Math.max(0,x-red);
+}
+function showError(msg){el('erro').textContent=msg;el('erro').className='error show';}
+function clearError(){el('erro').textContent='';el('erro').className='error';}
+function setText(id,value){el(id).textContent=value;}
+
+function calcular(){
+  clearError();
+  if(currentView==='monthly')toggleView('annual');
+  var r=parseMoney(el('rbt').value), folha=parseMoney(el('folha').value);
+  if(!isFinite(r)||r<=0){showError('Por favor, informe uma Receita Bruta válida e maior que zero.');el('rbt').focus();return;}
+  if(!isFinite(folha)||folha<0){showError('Por favor, informe uma Folha/pró-labore válida.');el('folha').focus();return;}
+  if(folha>r){showError('A folha/pró-labore informada não pode ser maior que a Receita Bruta dos últimos 12 meses.');el('folha').focus();return;}
+
+  // Situação atual: usa a folha/pró-labore informada para o Fator R.
+  // Para a visão financeira, o valor informado é tratado como pró-labore.
+  var aFator=folha/r;
+  var aAnexo=aFator>=CONFIG.fatorRMinimo?'Anexo III':'Anexo V';
+  var aTax=dasAnual(r,CONFIG.anexos[aAnexo==='Anexo III'?'III':'V']);
+  var aPL=folha;
+  var aInss=inssMensal(aPL/12)*12;
+  var aIrrf=irrfMensal(aPL/12)*12;
+  var aTributos=aTax.tax+aInss+aIrrf;
+  var aLucro=Math.max(0,r-aTax.tax-aPL-aInss-aIrrf);
+  var aTotal=aLucro+aPL;
+
+  // Anexo V — lógica preservada da V6.
+  var vPL=CONFIG.salarioMinimo*12;
+  var vFator=vPL/r;
+  var vTax=dasAnual(r,CONFIG.anexos.V);
+  var vInss=inssMensal(CONFIG.salarioMinimo)*12;
+  var vIrrf=irrfMensal(CONFIG.salarioMinimo)*12;
+  var vLucro=Math.max(0,r-vTax.tax-vPL-vInss-vIrrf);
+  var vTributos=vTax.tax+vInss+vIrrf;
+
+  // Anexo III — lógica preservada da V6.
+  var iFolha=CONFIG.fatorRMinimo*r;
+  var iPL=iFolha;
+  var iTax=dasAnual(r,CONFIG.anexos.III);
+  var iInss=inssMensal(iPL/12)*12;
+  var iIrrf=irrfMensal(iPL/12)*12;
+  var iLucro=Math.max(0,r-iTax.tax-iPL-iInss-iIrrf);
+  var iTributos=iTax.tax+iInss+iIrrf;
+
+  setText('aReceita',money(r));setText('aFolha',money(folha));setText('aFator',pct(aFator));
+  setText('aAnexo',aAnexo);
+  setText('aDas',money(aTax.tax));setText('aInss',money(aInss));setText('aIrrf',money(aIrrf));
+  setText('aTributos',money(aTributos));setText('aLucro',money(aLucro));setText('aTotal',money(aTotal));
+
+  setText('vReceita',money(r));setText('vPL',money(vPL));setText('vFator',pct(vFator));setText('vDas',money(vTax.tax));setText('vInss',money(vInss));setText('vIrrf',money(vIrrf));setText('vTributos',money(vTributos));setText('vLucro',money(vLucro));setText('vTotal',money(vLucro+vPL));
+  setText('iReceita',money(r));setText('iFolha',money(iFolha));setText('iFator',pct(CONFIG.fatorRMinimo));setText('iDas',money(iTax.tax));setText('iInss',money(iInss));setText('iIrrf',money(iIrrf));setText('iTributos',money(iTributos));setText('iLucro',money(iLucro));setText('iTotal',money(iLucro+iPL));
+
+  var vTotalValue=vLucro+vPL, iTotalValue=iLucro+iPL;
+  var idealNome=iTotalValue>=vTotalValue?'Anexo III':'Anexo V';
+  var idealTotal=Math.max(iTotalValue,vTotalValue);
+  var diferencaIdeal=idealTotal-aTotal;
+  var percentual=Math.abs(diferencaIdeal)/Math.max(1,aTotal);
+  var result=el('resultado');
+  result.className='box result '+(diferencaIdeal>=0?'good':'warn');
+  result.innerHTML='<b>Cenário ideal:</b> '+idealNome+
+    ' <span class="badge '+(diferencaIdeal>=0?'good':'warn')+'">'+pct(percentual)+'</span>'+
+    '<br><b>'+(diferencaIdeal>=0?'Economia estimada':'Diferença estimada')+' em relação à situação atual:</b> '+
+    money(Math.abs(diferencaIdeal))+' por ano.';
+  result.dataset.annualCurrent=aTotal;
+  result.dataset.annualIdeal=idealTotal;
+}
+
+function limpar(){
+  el('rbt').value='';el('folha').value='';clearError();
+  ['aReceita','aFolha','aFator','aAnexo','aDas','aInss','aIrrf','aTributos','aLucro','aTotal','vReceita','vPL','vFator','vDas','vInss','vIrrf','vTributos','vLucro','vTotal','iReceita','iFolha','iFator','iDas','iInss','iIrrf','iTributos','iLucro','iTotal'].forEach(function(id){setText(id,'—');});
+  el('resultado').textContent='Preencha os dados e clique em Calcular comparação.';el('resultado').className='box result';
+  el('rbt').focus();
+}
+
+var moneyFields=['aReceita','aFolha','aDas','aInss','aIrrf','aTributos','aLucro','aTotal',
+  'vReceita','vPL','vDas','vInss','vIrrf','vTributos','vLucro','vTotal',
+  'iReceita','iFolha','iDas','iInss','iIrrf','iTributos','iLucro','iTotal'];
+var currentView='annual';
+function toggleView(mode){
+  if(mode===currentView)return;
+  var factor=mode==='monthly'?1/12:12;
+  moneyFields.forEach(function(id){
+    var node=el(id);
+    if(!node || node.textContent==='—')return;
+    var value=parseMoney(node.textContent);
+    if(!isFinite(value))return;
+    node.textContent=money(value*factor);
+  });
+  currentView=mode;
+  el('btnAnual').className=mode==='annual'?'active':'';
+  el('btnMensal').className=mode==='monthly'?'active':'';
+  el('btnAnual').setAttribute('aria-pressed',String(mode==='annual'));
+  el('btnMensal').setAttribute('aria-pressed',String(mode==='monthly'));
+}
+el('btnAnual').addEventListener('click',function(){toggleView('annual');});
+el('btnMensal').addEventListener('click',function(){toggleView('monthly');});
+el('imprimir').addEventListener('click',function(){window.print();});
+
+['rbt','folha'].forEach(function(id){el(id).addEventListener('blur',function(){if(this.value)formatInput(this);});el(id).addEventListener('focus',function(){this.select();});});
+el('formCalculo').addEventListener('submit',function(e){e.preventDefault();calcular();});
+el('limpar').addEventListener('click',limpar);
+})();
+</script>
+</body>
+</html>
