@@ -13,7 +13,24 @@
   --border-soft:#e8ecf1;--input:#b8c0cc;--primary:#1769aa;--primary-hover:#12588f;
   --secondary:#e8edf3;--secondary-text:#17202a;--good-bg:#eaf6ec;--good-border:#9ac7a1;--good-text:#155724;
   --warn-bg:#fff4e5;--warn-border:#e4b36a;--warn-text:#7a4b00;--focus:#1769aa;
+  --chart-atual:#8a94a3;--chart-iii:#1769aa;--chart-v:#2e9e5b;-input-text:#111722;
   --radius:12px;--gap:14px;--pad:20px;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1520;--surface:#161d29;--text:#e7ecf3;--muted:#98a3b3;--border:#2a3446;
+    --border-soft:#232c3c;--input:#3a4557;--primary:#4da3e0;--primary-hover:#6cb6ea;
+    --secondary:#232c3c;--secondary-text:#e7ecf3;--good-bg:#123321;--good-border:#2f6b45;--good-text:#7fd89a;
+    --warn-bg:#3a2a0d;--warn-border:#7a5a1e;--warn-text:#f0c073;--focus:#4da3e0;
+    --chart-atual:#98a3b3;--chart-iii:#4da3e0;--chart-v:#4fbf80;--input-text:#111722;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1520;--surface:#161d29;--text:#e7ecf3;--muted:#98a3b3;--border:#2a3446;
+  --border-soft:#232c3c;--input:#3a4557;--primary:#4da3e0;--primary-hover:#6cb6ea;
+  --secondary:#232c3c;--secondary-text:#e7ecf3;--good-bg:#123321;--good-border:#2f6b45;--good-text:#7fd89a;
+  --warn-bg:#3a2a0d;--warn-border:#7a5a1e;--warn-text:#f0c073;--focus:#4da3e0;
+  --chart-atual:#98a3b3;--chart-iii:#4da3e0;--chart-v:#4fbf80;--input-text:#111722;
 }
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;line-height:1.35}
@@ -21,7 +38,7 @@ main.wrap{max-width:1180px;margin:24px auto;padding:0 16px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);margin-bottom:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
 .field label{display:block;font-weight:bold;margin-bottom:6px}
-.field input{width:100%;padding:12px;border:1px solid var(--input);border-radius:8px;font-size:16px;background:#fff;color:var(--text)}
+.field input{width:100%;padding:12px;border:1px solid var(--input);border-radius:8px;font-size:16px;background:#fff;color:var(--input-text)}
 .field input:focus,button:focus{outline:3px solid rgba(23,105,170,.22);outline-offset:1px;border-color:var(--focus)}
 .field .hint{display:block;color:var(--muted);font-size:12px;margin-top:5px}
 button{padding:12px 18px;border:0;border-radius:8px;background:var(--primary);color:#fff;font-weight:bold;cursor:pointer;margin-top:14px}
@@ -40,7 +57,14 @@ tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.resul
 .view-toggle button{margin-top:0;padding:8px 12px}
 .view-toggle button.active{background:var(--primary);color:#fff}
 .view-toggle button:not(.active){background:var(--secondary);color:var(--secondary-text)}
+.theme-toggle{background:none;border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-weight:normal;margin-top:0}
+.chart-wrap{margin-top:18px}
+.chart-wrap h3{margin:0 0 10px}
+#chartSvg{width:100%;height:auto;display:block}
+.chart-bar-label{font-size:13px;fill:var(--text)}
+.chart-value-label{font-size:13px;font-weight:bold;fill:var(--text)}
 @media print{
+  .theme-toggle{display:none !important}
   form,button,.hint,.note,.view-toggle{display:none !important}
   .card{border:none;padding:0;margin-bottom:24px}
   body{background:#fff}
@@ -53,7 +77,10 @@ tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.resul
 <body>
 <main class="wrap">
 <section class="card" aria-labelledby="titulo">
-<h1 id="titulo">Simulador Fator R — Anexo III × Anexo V</h1>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+<h1 id="titulo" style="margin:0">Simulador Fator R — Anexo III × Anexo V</h1>
+<button id="btnTema" type="button" class="theme-toggle" aria-pressed="false">🌙 Modo escuro</button>
+</div>
 <p>Informe os totais acumulados dos <b>últimos 12 meses</b>. O simulador compara a situação atual com dois cenários: <b>Anexo V com 1 salário mínimo de pró-labore</b> e <b>Anexo III com Fator R de 28%</b>.</p>
 </section>
 
@@ -131,6 +158,13 @@ tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.resul
 </article>
 </div>
 <div id="resultado" class="box result" role="status" aria-live="polite">Preencha os dados e clique em Calcular comparação.</div>
+<div class="chart-wrap" id="chartWrap" hidden>
+<h3>Valor residual + pró-labore por ano (comparativo)</h3>
+<svg id="chartSvg" viewBox="0 0 600 200" role="img" aria-labelledby="chartTitulo chartDesc">
+<title id="chartTitulo">Comparativo anual entre cenários</title>
+<desc id="chartDesc">Gráfico de barras comparando o valor residual mais pró-labore por ano nos três cenários.</desc>
+</svg>
+</div>
 <p class="note">* Os valores de residual/distribuição são uma visão econômica do cenário, não uma garantia de isenção de IRPF. A distribuição isenta depende da forma de apuração e escrituração contábil e das regras vigentes. O cenário III pressupõe que a folha/pró-labore necessária para 28% possa ser efetivamente praticada.</p>
 </section>
 
@@ -194,14 +228,29 @@ function showError(msg){el('erro').textContent=msg;el('erro').className='error s
 function clearError(){el('erro').textContent='';el('erro').className='error';}
 function setText(id,value){el(id).textContent=value;}
 
-function calcular(){
-  clearError();
-  if(currentView==='monthly')toggleView('annual');
-  var r=parseMoney(el('rbt').value), folha=parseMoney(el('folha').value);
-  if(!isFinite(r)||r<=0){showError('Por favor, informe uma Receita Bruta válida e maior que zero.');el('rbt').focus();return;}
-  if(!isFinite(folha)||folha<0){showError('Por favor, informe uma Folha/pró-labore válida.');el('folha').focus();return;}
-  if(folha>r){showError('A folha/pró-labore informada não pode ser maior que a Receita Bruta dos últimos 12 meses.');el('folha').focus();return;}
+function moneyCompact(n){return Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});}
 
+// Aplica um conjunto de valores já formatados aos campos de um cenário (evita repetição de setText).
+function renderCenario(prefix,fields){
+  Object.keys(fields).forEach(function(key){
+    var node=el(prefix+key);
+    if(node)node.textContent=fields[key];
+  });
+}
+
+// Mapa dos campos monetários de cada cenário (usado para escalar anual/mensal sem reler texto formatado).
+var CAMPOS_MONETARIOS={
+  a:['Receita','Folha','Das','Inss','Irrf','Tributos','Lucro','Total'],
+  v:['Receita','PL','Das','Inss','Irrf','Tributos','Lucro','Total'],
+  i:['Receita','Folha','Das','Inss','Irrf','Tributos','Lucro','Total']
+};
+
+// Guarda os valores numéricos brutos (sempre em base anual) do último cálculo,
+// para reaproveitar no toggle mensal/anual e no gráfico sem perder precisão.
+var lastState=null;
+var currentView='annual';
+
+function calcularCenarios(r,folha){
   // Situação atual: usa a folha/pró-labore informada para o Fator R.
   // Para a visão financeira, o valor informado é tratado como pró-labore.
   var aFator=folha/r;
@@ -222,69 +271,143 @@ function calcular(){
   var vIrrf=irrfMensal(CONFIG.salarioMinimo)*12;
   var vLucro=Math.max(0,r-vTax.tax-vPL-vInss-vIrrf);
   var vTributos=vTax.tax+vInss+vIrrf;
+  var vTotal=vLucro+vPL;
 
   // Anexo III — lógica preservada da V6.
-  var iFolha=CONFIG.fatorRMinimo*r;
-  var iPL=iFolha;
+  var iPL=CONFIG.fatorRMinimo*r;
   var iTax=dasAnual(r,CONFIG.anexos.III);
   var iInss=inssMensal(iPL/12)*12;
   var iIrrf=irrfMensal(iPL/12)*12;
   var iLucro=Math.max(0,r-iTax.tax-iPL-iInss-iIrrf);
   var iTributos=iTax.tax+iInss+iIrrf;
+  var iTotal=iLucro+iPL;
 
-  setText('aReceita',money(r));setText('aFolha',money(folha));setText('aFator',pct(aFator));
-  setText('aAnexo',aAnexo);
-  setText('aDas',money(aTax.tax));setText('aInss',money(aInss));setText('aIrrf',money(aIrrf));
-  setText('aTributos',money(aTributos));setText('aLucro',money(aLucro));setText('aTotal',money(aTotal));
+  return{
+    a:{Receita:r,Folha:folha,Fator:aFator,Anexo:aAnexo,Das:aTax.tax,Inss:aInss,Irrf:aIrrf,Tributos:aTributos,Lucro:aLucro,Total:aTotal},
+    v:{Receita:r,PL:vPL,Fator:vFator,Das:vTax.tax,Inss:vInss,Irrf:vIrrf,Tributos:vTributos,Lucro:vLucro,Total:vTotal},
+    i:{Receita:r,Folha:iPL,Fator:CONFIG.fatorRMinimo,Das:iTax.tax,Inss:iInss,Irrf:iIrrf,Tributos:iTributos,Lucro:iLucro,Total:iTotal}
+  };
+}
 
-  setText('vReceita',money(r));setText('vPL',money(vPL));setText('vFator',pct(vFator));setText('vDas',money(vTax.tax));setText('vInss',money(vInss));setText('vIrrf',money(vIrrf));setText('vTributos',money(vTributos));setText('vLucro',money(vLucro));setText('vTotal',money(vLucro+vPL));
-  setText('iReceita',money(r));setText('iFolha',money(iFolha));setText('iFator',pct(CONFIG.fatorRMinimo));setText('iDas',money(iTax.tax));setText('iInss',money(iInss));setText('iIrrf',money(iIrrf));setText('iTributos',money(iTributos));setText('iLucro',money(iLucro));setText('iTotal',money(iLucro+iPL));
+// Renderiza os três cenários a partir do estado bruto, aplicando o fator anual/mensal.
+function renderEstado(mode){
+  if(!lastState)return;
+  var factor=mode==='monthly'?1/12:1;
+  ['a','v','i'].forEach(function(prefix){
+    var dados=lastState[prefix],saida={};
+    CAMPOS_MONETARIOS[prefix].forEach(function(key){saida[key]=money(dados[key]*factor);});
+    renderCenario(prefix,saida);
+  });
+  setText('aFator',pct(lastState.a.Fator));
+  setText('aAnexo',lastState.a.Anexo);
+  setText('vFator',pct(lastState.v.Fator));
+  setText('iFator',pct(lastState.i.Fator));
+  desenharGrafico(mode);
+}
 
-  var vTotalValue=vLucro+vPL, iTotalValue=iLucro+iPL;
-  var idealNome=iTotalValue>=vTotalValue?'Anexo III':'Anexo V';
-  var idealTotal=Math.max(iTotalValue,vTotalValue);
+function desenharGrafico(mode){
+  var wrap=el('chartWrap'),svg=el('chartSvg');
+  if(!lastState){wrap.hidden=true;return;}
+  wrap.hidden=false;
+  var factor=mode==='monthly'?1/12:1;
+  var itens=[
+    {label:'Atual ('+lastState.a.Anexo+')',valor:lastState.a.Total*factor,cor:'var(--chart-atual)'},
+    {label:'Anexo III',valor:lastState.i.Total*factor,cor:'var(--chart-iii)'},
+    {label:'Anexo V',valor:lastState.v.Total*factor,cor:'var(--chart-v)'}
+  ];
+  var max=Math.max.apply(null,itens.map(function(it){return it.valor;}))||1;
+  var chartW=600,chartH=200,barW=120,gap=60,baseY=170,top=24;
+  var partes=[
+    '<title id="chartTitulo">Comparativo entre cenários</title>',
+    '<desc id="chartDesc">Gráfico de barras comparando o valor residual mais pró-labore por cenário.</desc>'
+  ];
+  itens.forEach(function(it,idx){
+    var h=Math.max(2,(it.valor/max)*(baseY-top));
+    var x=gap+idx*(barW+gap-20);
+    var y=baseY-h;
+    partes.push('<rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+h+'" fill="'+it.cor+'" rx="4"></rect>');
+    partes.push('<text class="chart-value-label" x="'+(x+barW/2)+'" y="'+(y-8)+'" text-anchor="middle">'+moneyCompact(it.valor)+'</text>');
+    partes.push('<text class="chart-bar-label" x="'+(x+barW/2)+'" y="'+(baseY+18)+'" text-anchor="middle">'+it.label+'</text>');
+  });
+  partes.push('<line x1="0" y1="'+baseY+'" x2="'+chartW+'" y2="'+baseY+'" stroke="var(--border)" stroke-width="1"></line>');
+  svg.setAttribute('viewBox','0 0 '+chartW+' '+chartH);
+  svg.innerHTML=partes.join('');
+}
+
+function calcular(){
+  clearError();
+  var wasMonthly=currentView==='monthly';
+  var r=parseMoney(el('rbt').value), folha=parseMoney(el('folha').value);
+  if(!isFinite(r)||r<=0){showError('Por favor, informe uma Receita Bruta válida e maior que zero.');el('rbt').focus();return;}
+  if(!isFinite(folha)||folha<0){showError('Por favor, informe uma Folha/pró-labore válida.');el('folha').focus();return;}
+  if(folha>r){showError('A folha/pró-labore informada não pode ser maior que a Receita Bruta dos últimos 12 meses.');el('folha').focus();return;}
+
+  lastState=calcularCenarios(r,folha);
+  toggleView(wasMonthly?'monthly':'annual',true);
+
+  var aTotal=lastState.a.Total,vTotal=lastState.v.Total,iTotal=lastState.i.Total,aAnexo=lastState.a.Anexo;
+  var idealNome=iTotal>=vTotal?'Anexo III':'Anexo V';
+  var idealTotal=Math.max(iTotal,vTotal);
   var diferencaIdeal=idealTotal-aTotal;
   var percentual=Math.abs(diferencaIdeal)/Math.max(1,aTotal);
+  var jaEhIdeal=idealNome===aAnexo&&Math.abs(diferencaIdeal)<1;
   var result=el('resultado');
   result.className='box result '+(diferencaIdeal>=0?'good':'warn');
-  result.innerHTML='<b>Cenário ideal:</b> '+idealNome+
-    ' <span class="badge '+(diferencaIdeal>=0?'good':'warn')+'">'+pct(percentual)+'</span>'+
-    '<br><b>'+(diferencaIdeal>=0?'Economia estimada':'Diferença estimada')+' em relação à situação atual:</b> '+
-    money(Math.abs(diferencaIdeal))+' por ano.';
+  if(jaEhIdeal){
+    result.innerHTML='<b>Você já está no cenário ideal:</b> '+aAnexo+' <span class="badge good">✓</span>'+
+      '<br>Considerando as premissas informadas, não há economia adicional estimada com a troca de enquadramento.';
+  }else{
+    result.innerHTML='<b>Cenário ideal:</b> '+idealNome+
+      ' <span class="badge '+(diferencaIdeal>=0?'good':'warn')+'">'+pct(percentual)+'</span>'+
+      '<br><b>'+(diferencaIdeal>=0?'Economia estimada':'Diferença estimada')+' em relação à situação atual:</b> '+
+      money(Math.abs(diferencaIdeal))+' por ano.';
+  }
   result.dataset.annualCurrent=aTotal;
   result.dataset.annualIdeal=idealTotal;
 }
 
 function limpar(){
   el('rbt').value='';el('folha').value='';clearError();
+  lastState=null;
   ['aReceita','aFolha','aFator','aAnexo','aDas','aInss','aIrrf','aTributos','aLucro','aTotal','vReceita','vPL','vFator','vDas','vInss','vIrrf','vTributos','vLucro','vTotal','iReceita','iFolha','iFator','iDas','iInss','iIrrf','iTributos','iLucro','iTotal'].forEach(function(id){setText(id,'—');});
   el('resultado').textContent='Preencha os dados e clique em Calcular comparação.';el('resultado').className='box result';
+  el('chartWrap').hidden=true;
+  toggleView('annual',true);
   el('rbt').focus();
 }
 
-var moneyFields=['aReceita','aFolha','aDas','aInss','aIrrf','aTributos','aLucro','aTotal',
-  'vReceita','vPL','vDas','vInss','vIrrf','vTributos','vLucro','vTotal',
-  'iReceita','iFolha','iDas','iInss','iIrrf','iTributos','iLucro','iTotal'];
-var currentView='annual';
-function toggleView(mode){
-  if(mode===currentView)return;
-  var factor=mode==='monthly'?1/12:12;
-  moneyFields.forEach(function(id){
-    var node=el(id);
-    if(!node || node.textContent==='—')return;
-    var value=parseMoney(node.textContent);
-    if(!isFinite(value))return;
-    node.textContent=money(value*factor);
-  });
+function toggleView(mode,force){
+  if(mode===currentView&&!force)return;
   currentView=mode;
   el('btnAnual').className=mode==='annual'?'active':'';
   el('btnMensal').className=mode==='monthly'?'active':'';
   el('btnAnual').setAttribute('aria-pressed',String(mode==='annual'));
   el('btnMensal').setAttribute('aria-pressed',String(mode==='monthly'));
+  if(lastState)renderEstado(mode);
 }
 el('btnAnual').addEventListener('click',function(){toggleView('annual');});
 el('btnMensal').addEventListener('click',function(){toggleView('monthly');});
 el('imprimir').addEventListener('click',function(){window.print();});
+
+// Tema claro/escuro, com preferência lembrada por navegador (não sincroniza entre dispositivos).
+var THEME_KEY='fatorR-tema';
+function aplicarTema(tema){
+  document.documentElement.setAttribute('data-theme',tema);
+  var btn=el('btnTema');
+  btn.textContent=tema==='dark'?'☀️ Modo claro':'🌙 Modo escuro';
+  btn.setAttribute('aria-pressed',String(tema==='dark'));
+}
+(function initTema(){
+  var salvo=null;
+  try{salvo=localStorage.getItem(THEME_KEY);}catch(e){}
+  if(salvo==='dark'||salvo==='light')aplicarTema(salvo);
+})();
+el('btnTema').addEventListener('click',function(){
+  var atual=document.documentElement.getAttribute('data-theme');
+  var proximo=atual==='dark'?'light':'dark';
+  aplicarTema(proximo);
+  try{localStorage.setItem(THEME_KEY,proximo);}catch(e){}
+});
 
 ['rbt','folha'].forEach(function(id){el(id).addEventListener('blur',function(){if(this.value)formatInput(this);});el(id).addEventListener('focus',function(){this.select();});});
 el('formCalculo').addEventListener('submit',function(e){e.preventDefault();calcular();});
