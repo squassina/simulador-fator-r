@@ -38,8 +38,8 @@ main.wrap{max-width:1180px;margin:24px auto;padding:0 16px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);margin-bottom:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
 .field label{display:block;font-weight:bold;margin-bottom:6px}
-.field input{width:100%;padding:12px;border:1px solid var(--input);border-radius:8px;font-size:16px;background:#fff;color:var(--input-text)}
-.field input:focus,button:focus{outline:3px solid rgba(23,105,170,.22);outline-offset:1px;border-color:var(--focus)}
+.field input,.field select{width:100%;padding:12px;border:1px solid var(--input);border-radius:8px;font-size:16px;background:#fff;color:var(--input-text)}
+.field input:focus,.field select:focus,button:focus{outline:3px solid rgba(23,105,170,.22);outline-offset:1px;border-color:var(--focus)}
 .field .hint{display:block;color:var(--muted);font-size:12px;margin-top:5px}
 button{padding:12px 18px;border:0;border-radius:8px;background:var(--primary);color:#fff;font-weight:bold;cursor:pointer;margin-top:14px}
 button:hover{background:var(--primary-hover)}
@@ -47,7 +47,7 @@ button.secondary{background:var(--secondary);color:var(--secondary-text)}
 .compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
 .box{border:1px solid var(--border);border-radius:10px;padding:16px;background:var(--surface)}
 .box h3{margin-top:0}.muted,.note{color:var(--muted);font-size:13px}.note{margin-top:10px}
-table{width:100%;border-collapse:collapse;margin-top:10px}td{padding:8px;border-bottom:1px solid var(--border-soft);vertical-align:top}td:last-child{text-align:right;white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin-top:10px}td{padding:8px;border-bottom:1px solid var(--border-soft);vertical-align:top}td:last-child,td.num{text-align:right;white-space:nowrap}
 tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.result.good{background:var(--good-bg);border-color:var(--good-border);color:var(--good-text)}.result.warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-text)}
 .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:bold;background:#eef2f6;color:var(--text);margin-left:6px}.badge.good{background:var(--good-bg);color:var(--good-text)}.badge.warn{background:var(--warn-bg);color:var(--warn-text)}
 .highlight{font-size:18px;font-weight:bold}.error{display:none;margin-top:12px;padding:10px 12px;border-radius:8px;background:#fff0f0;border:1px solid #d99;color:#8a1f1f}.error.show{display:block}
@@ -81,12 +81,14 @@ tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.resul
 <h1 id="titulo" style="margin:0">Simulador Fator R — Anexo III × Anexo V</h1>
 <button id="btnTema" type="button" class="theme-toggle" aria-pressed="false">🌙 Modo escuro</button>
 </div>
-<p>Informe os totais acumulados dos <b>últimos 12 meses</b>. O simulador compara a situação atual com dois cenários: <b>Anexo V com 1 salário mínimo de pró-labore</b> e <b>Anexo III com Fator R de 28%</b>.</p>
+<p>Escolha o ano e informe os totais acumulados de <b>12 meses</b>. O simulador compara a situação atual com dois cenários: <b>Anexo V com 1 salário mínimo de pró-labore</b> e <b>Anexo III com Fator R de 28%</b>.</p>
 </section>
 
 <section class="card" aria-labelledby="entradas">
 <h2 id="entradas">1. Dados dos últimos 12 meses</h2>
 <form id="formCalculo">
+<div class="field" style="max-width:260px;margin-bottom:14px"><label for="ano">Ano da apuração</label><select id="ano" name="ano" aria-describedby="anoHint"><option value="2026">2026</option><option value="2027">2027</option></select></div>
+<p id="anoHint" class="note"></p>
 <div class="grid">
 <div class="field"><label for="rbt">Receita Bruta total 12m (R$)</label><input id="rbt" name="rbt" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 600.000,00" aria-describedby="rbtHint" required><span id="rbtHint" class="hint">Aceita valores em formato brasileiro, como 600.000,00.</span></div>
 <div class="field"><label for="folha">Folha/pró-labore considerado no Fator R — 12m (R$)</label><input id="folha" name="folha" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 150.000,00" aria-describedby="folhaHint" required><span id="folhaHint" class="hint">Usado para calcular o Fator R atual. Para o cenário atual, o valor é tratado como folha/pró-labore informado.</span></div>
@@ -116,6 +118,7 @@ tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.resul
 <tr><td>Fator R atual</td><td id="aFator">—</td></tr>
 <tr><td>Enquadramento estimado</td><td id="aAnexo">—</td></tr>
 <tr><td>DAS estimado</td><td id="aDas">—</td></tr>
+<tr class="so2027" hidden><td>CBS e IBS incluídos no DAS</td><td id="aCbsIbs">—</td></tr>
 <tr><td>INSS estimado sobre pró-labore</td><td id="aInss">—</td></tr>
 <tr><td>IRRF estimado</td><td id="aIrrf">—</td></tr>
 <tr class="total"><td>Total de tributos pagos</td><td id="aTributos">—</td></tr>
@@ -133,8 +136,9 @@ tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.resul
 <tr><td>Pró-labore</td><td id="vPL">—</td></tr>
 <tr><td>Fator R do cenário</td><td id="vFator">—</td></tr>
 <tr><td>DAS Anexo V</td><td id="vDas">—</td></tr>
+<tr class="so2027" hidden><td>CBS e IBS incluídos no DAS</td><td id="vCbsIbs">—</td></tr>
 <tr><td>INSS sobre pró-labore</td><td id="vInss">—</td></tr>
-<tr><td>IRRF 2026</td><td id="vIrrf">—</td></tr>
+<tr><td>IRRF</td><td id="vIrrf">—</td></tr>
 <tr class="total"><td>Total de tributos pagos</td><td id="vTributos">—</td></tr>
 <tr class="total"><td>Valor residual após tributos e pró-labore*</td><td id="vLucro">—</td></tr>
 <tr class="total"><td>Valor residual + pró-labore</td><td id="vTotal">—</td></tr>
@@ -149,8 +153,9 @@ tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.resul
 <tr><td>Pró-labore</td><td id="iFolha">—</td></tr>
 <tr><td>Fator R do cenário</td><td id="iFator">—</td></tr>
 <tr><td>DAS Anexo III</td><td id="iDas">—</td></tr>
+<tr class="so2027" hidden><td>CBS e IBS incluídos no DAS</td><td id="iCbsIbs">—</td></tr>
 <tr><td>INSS sobre pró-labore*</td><td id="iInss">—</td></tr>
-<tr><td>IRRF 2026*</td><td id="iIrrf">—</td></tr>
+<tr><td>IRRF*</td><td id="iIrrf">—</td></tr>
 <tr class="total"><td>Total de tributos pagos</td><td id="iTributos">—</td></tr>
 <tr class="total"><td>Valor residual após tributos e pró-labore*</td><td id="iLucro">—</td></tr>
 <tr class="total"><td>Valor residual + pró-labore</td><td id="iTotal">—</td></tr>
@@ -165,35 +170,85 @@ tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.resul
 <desc id="chartDesc">Gráfico de barras comparando o valor residual mais pró-labore por ano nos três cenários.</desc>
 </svg>
 </div>
-<p class="note">* Os valores de residual/distribuição são uma visão econômica do cenário, não uma garantia de isenção de IRPF. A distribuição isenta depende da forma de apuração e escrituração contábil e das regras vigentes. O cenário III pressupõe que a folha/pró-labore necessária para 28% possa ser efetivamente praticada.</p>
+<p class="note">* Os valores de residual/distribuição são uma visão econômica do cenário, não uma garantia de isenção de IRPF. A distribuição isenta depende da forma de apuração e escrituração contábil e das regras vigentes. Lucros acima de R$ 50 mil por mês podem ter IR de 10% na fonte (Lei 15.270/2025), que não está nesta conta. O cenário III pressupõe que a folha/pró-labore necessária para 28% possa ser efetivamente praticada.</p>
+</section>
+
+<section class="card so2027" aria-labelledby="regimes" hidden>
+<h2 id="regimes">3. CBS e IBS: dentro ou fora do DAS</h2>
+<p>Em 2027, a empresa do Simples pode continuar com a CBS e o IBS dentro do DAS ou pagar os dois por fora, pelo regime regular. Por fora costuma custar mais, mas o cliente que é empresa recebe um crédito maior.</p>
+<div class="grid">
+<div class="field"><label for="reducao">Redução da alíquota da atividade</label><select id="reducao" name="reducao" aria-describedby="reducaoHint"><option value="0">Sem redução</option><option value="0.3">30% (profissões regulamentadas, com requisitos)</option><option value="0.6">60% (atividades listadas na lei)</option></select><span id="reducaoHint" class="hint">Confirme com o contador. A redução de 30% exige, entre outros pontos, sócios habilitados e nenhuma empresa como sócia.</span></div>
+<div class="field"><label for="compras">Compras que geram crédito — 12m (R$)</label><input id="compras" name="compras" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 60.000,00" aria-describedby="comprasHint"><span id="comprasHint" class="hint">Total pago a fornecedores do regime regular. Salários e pró-labore não geram crédito.</span></div>
+</div>
+<div style="overflow-x:auto"><table>
+<thead><tr><th scope="col" style="text-align:left;padding:8px">Por ano, no <span id="rAnexo">anexo atual</span></th><th scope="col" style="text-align:right;padding:8px">Dentro do DAS</th><th scope="col" style="text-align:right;padding:8px">Por fora</th></tr></thead>
+<tbody>
+<tr><td>DAS</td><td class="num" id="rDentroDas">—</td><td id="rForaDas">—</td></tr>
+<tr><td>CBS e IBS pagos à parte</td><td class="num" id="rDentroCbs">—</td><td id="rForaCbs">—</td></tr>
+<tr class="total"><td>Total pago pela empresa</td><td class="num" id="rDentroTotal">—</td><td id="rForaTotal">—</td></tr>
+<tr><td>Crédito para o cliente que é empresa</td><td class="num" id="rDentroCredito">—</td><td id="rForaCredito">—</td></tr>
+</tbody></table></div>
+<div id="rResumo" class="box result" role="status" aria-live="polite">Preencha os dados acima e clique em Calcular comparação.</div>
+<p class="note">A conta supõe que o preço final pago pelo cliente é o mesmo nos dois casos e mostra 12 meses com as alíquotas de 2027 (CBS de 10,4% e IBS de 0,1%). O ISS não foi descontado da base, por isso o valor por fora fica um pouco acima do real. A opção por fora para julho a dezembro de 2027 é feita em março de 2027.</p>
 </section>
 
 <section class="card" aria-labelledby="premissas">
 <h2 id="premissas">Premissas tributárias</h2>
-<p class="note">Salário mínimo usado: <b>R$ 1.621,00/mês</b>. DAS, INSS e IRRF são estimativas. O IRRF usa as regras mensais de 2026, sem dependentes ou pensão. A composição legal do Fator R deve ser confirmada conforme a atividade e o período fiscal.</p>
+<p class="note" id="vigencia"></p>
+<p class="note">Salário mínimo usado: <b id="salarioMinimo"></b>. DAS, INSS e IRRF são estimativas. O IRRF usa a tabela mensal, sem dependentes ou pensão. A composição legal do Fator R deve ser confirmada conforme a atividade e o período fiscal.</p>
 </section>
 </main>
 <script>
 (function(){
 'use strict';
 
-// Parâmetros sujeitos a atualização anual ficam centralizados aqui.
-var CONFIG={
-  ano:2026,
-  salarioMinimo:1621,
-  tetoInss:8475.55,
-  inssAliquota:0.11,
-  fatorRMinimo:0.28,
-  anexos:{
-    III:[[180000,.06,0],[360000,.112,9360],[720000,.135,17640],[1800000,.16,35640],[3600000,.21,125640],[4800000,.33,648000]],
-    V:[[180000,.155,0],[360000,.18,4500],[720000,.195,9900],[1800000,.205,17100],[3600000,.23,62100],[4800000,.305,540000]]
+// Parâmetros sujeitos a atualização anual ficam centralizados aqui. As fontes estão no README.
+var IRRF={
+  deducaoMinima:607.20,
+  faixas:[[2428.80,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]],
+  reducao:{limiteIntegral:5000,limiteParcial:7350,base:978.62,coeficiente:.133145}
+};
+var TABELAS={
+  2026:{
+    ano:2026,
+    limiteSimples:4800000,
+    sublimite:3600000,
+    salarioMinimo:1621,
+    tetoInss:8475.55,
+    inssAliquota:0.11,
+    fatorRMinimo:0.28,
+    anexos:{
+      III:[[180000,.06,0],[360000,.112,9360],[720000,.135,17640],[1800000,.16,35640],[3600000,.21,125640],[4800000,.33,648000]],
+      V:[[180000,.155,0],[360000,.18,4500],[720000,.195,9900],[1800000,.205,17100],[3600000,.23,62100],[4800000,.305,540000]]
+    },
+    irrf:IRRF,
+    aviso:'Tabelas de 2026.'
   },
-  irrf:{
-    deducaoMinima:607.20,
-    faixas:[[2428.80,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]],
-    reducao:{limiteIntegral:5000,limiteParcial:7350,base:978.62,coeficiente:.133145}
+  2027:{
+    ano:2027,
+    limiteSimples:4800000,
+    sublimite:3600000,
+    salarioMinimo:1743,
+    tetoInss:8475.55, // valor de 2026: o de 2027 sai em janeiro, depois do INPC
+    inssAliquota:0.11,
+    fatorRMinimo:0.28,
+    anexos:{
+      III:[[180000,.06,0],[360000,.112,9360],[720000,.135,17640],[1800000,.16,35640],[3600000,.21,125640],[4800000,.329,648000]],
+      V:[[180000,.155,0],[360000,.18,4500],[720000,.195,9900],[1800000,.205,17100],[3600000,.23,62100],[4800000,.304,540000]]
+    },
+    irrf:IRRF,
+    // Parte do DAS que corresponde à CBS e ao IBS, por faixa.
+    partilha:{
+      III:{cbs:[.1543,.1691,.1641,.1641,.1543,.1929],ibs:[.0017,.0019,.0019,.0019,.0017,0]},
+      V:{cbs:[.1696,.1696,.1795,.1894,.1696,.1978],ibs:[.0019,.0019,.0020,.0021,.0019,0]}
+    },
+    // Anexo III, 5ª faixa: o ISS para em 5% e o excedente vai para os outros tributos.
+    tetoIss:{faixa:4,parteIss:.335,limite:.05,cbs:.2320,ibs:.0026},
+    regimeRegular:{cbs:.104,ibs:.001},
+    aviso:'Tabelas de 2027, conferidas em 30/12/2026. O teto do INSS ainda é o de 2026, porque o de 2027 sai em janeiro. A CBS e o IBS começam em 1º de março de 2027, por decisão do STF que ainda depende do plenário. O total do DAS só muda acima de R$ 3,6 milhões.'
   }
 };
+var CONFIG=TABELAS[2026];
 
 function el(id){return document.getElementById(id);}
 function money(n){return Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
@@ -213,6 +268,36 @@ function formatInput(input){
 }
 function faixa(r,t){for(var i=0;i<t.length;i++)if(r<=t[i][0])return t[i];return t[t.length-1];}
 function dasAnual(rbt,t){var b=faixa(rbt,t),ef=(rbt*b[1]-b[2])/rbt;return {ef:ef,tax:rbt*ef};}
+function indiceFaixa(r,t){for(var i=0;i<t.length;i++)if(r<=t[i][0])return i;return t.length-1;}
+
+// CBS e IBS que já estão dentro do DAS. Só existe a partir das tabelas de 2027.
+function cbsIbsNoDas(rbt,anexo){
+  if(!CONFIG.partilha)return null;
+  var tabela=CONFIG.anexos[anexo],i=indiceFaixa(rbt,tabela),das=dasAnual(rbt,tabela),p=CONFIG.partilha[anexo],t=CONFIG.tetoIss;
+  var cbs=p.cbs[i],ibs=p.ibs[i];
+  if(anexo==='III'&&i===t.faixa){
+    var excedente=Math.max(0,das.ef*t.parteIss-t.limite)/das.ef;
+    cbs+=excedente*t.cbs;ibs+=excedente*t.ibs;
+  }
+  return{cbs:das.tax*cbs,ibs:das.tax*ibs,parte:cbs+ibs};
+}
+
+// Compara pagar CBS e IBS dentro do DAS ou por fora, com o cliente pagando o mesmo preço final nos dois casos.
+function compararRegimes(rbt,anexo,reducao,compras){
+  var dentro=cbsIbsNoDas(rbt,anexo);
+  if(!dentro)return null;
+  var das=dasAnual(rbt,CONFIG.anexos[anexo]);
+  var cheia=CONFIG.regimeRegular.cbs+CONFIG.regimeRegular.ibs,aliquota=cheia*(1-reducao);
+  var preco=rbt/(1+aliquota),debito=preco*aliquota,credito=compras/(1+cheia)*cheia;
+  var dasResidual=preco*das.ef*(1-dentro.parte);
+  // Crédito maior que o débito fica para os meses seguintes, por isso não vira valor negativo aqui.
+  var cbsIbs=Math.max(0,debito-credito);
+  return{
+    dentro:{das:das.tax,cbsIbs:0,total:das.tax,creditoCliente:dentro.cbs+dentro.ibs},
+    fora:{das:dasResidual,cbsIbs:cbsIbs,total:dasResidual+cbsIbs,creditoCliente:debito}
+  };
+}
+
 function inssMensal(pl){return Math.min(pl,CONFIG.tetoInss)*CONFIG.inssAliquota;}
 function irrfMensal(pl){
   var prev=inssMensal(pl),ded=Math.max(prev,CONFIG.irrf.deducaoMinima),base=Math.max(0,pl-ded),x=0;
@@ -240,9 +325,9 @@ function renderCenario(prefix,fields){
 
 // Mapa dos campos monetários de cada cenário (usado para escalar anual/mensal sem reler texto formatado).
 var CAMPOS_MONETARIOS={
-  a:['Receita','Folha','Das','Inss','Irrf','Tributos','Lucro','Total'],
-  v:['Receita','PL','Das','Inss','Irrf','Tributos','Lucro','Total'],
-  i:['Receita','Folha','Das','Inss','Irrf','Tributos','Lucro','Total']
+  a:['Receita','Folha','Das','CbsIbs','Inss','Irrf','Tributos','Lucro','Total'],
+  v:['Receita','PL','Das','CbsIbs','Inss','Irrf','Tributos','Lucro','Total'],
+  i:['Receita','Folha','Das','CbsIbs','Inss','Irrf','Tributos','Lucro','Total']
 };
 
 // Guarda os valores numéricos brutos (sempre em base anual) do último cálculo,
@@ -282,10 +367,12 @@ function calcularCenarios(r,folha){
   var iTributos=iTax.tax+iInss+iIrrf;
   var iTotal=iLucro+iPL;
 
+  function incluidos(anexo){var x=cbsIbsNoDas(r,anexo);return x?x.cbs+x.ibs:0;}
+
   return{
-    a:{Receita:r,Folha:folha,Fator:aFator,Anexo:aAnexo,Das:aTax.tax,Inss:aInss,Irrf:aIrrf,Tributos:aTributos,Lucro:aLucro,Total:aTotal},
-    v:{Receita:r,PL:vPL,Fator:vFator,Das:vTax.tax,Inss:vInss,Irrf:vIrrf,Tributos:vTributos,Lucro:vLucro,Total:vTotal},
-    i:{Receita:r,Folha:iPL,Fator:CONFIG.fatorRMinimo,Das:iTax.tax,Inss:iInss,Irrf:iIrrf,Tributos:iTributos,Lucro:iLucro,Total:iTotal}
+    a:{Receita:r,Folha:folha,Fator:aFator,Anexo:aAnexo,Das:aTax.tax,CbsIbs:incluidos(aAnexo==='Anexo III'?'III':'V'),Inss:aInss,Irrf:aIrrf,Tributos:aTributos,Lucro:aLucro,Total:aTotal},
+    v:{Receita:r,PL:vPL,Fator:vFator,Das:vTax.tax,CbsIbs:incluidos('V'),Inss:vInss,Irrf:vIrrf,Tributos:vTributos,Lucro:vLucro,Total:vTotal},
+    i:{Receita:r,Folha:iPL,Fator:CONFIG.fatorRMinimo,Das:iTax.tax,CbsIbs:incluidos('III'),Inss:iInss,Irrf:iIrrf,Tributos:iTributos,Lucro:iLucro,Total:iTotal}
   };
 }
 
@@ -339,11 +426,13 @@ function calcular(){
   var wasMonthly=currentView==='monthly';
   var r=parseMoney(el('rbt').value), folha=parseMoney(el('folha').value);
   if(!isFinite(r)||r<=0){showError('Por favor, informe uma Receita Bruta válida e maior que zero.');el('rbt').focus();return;}
+  if(r>CONFIG.limiteSimples){showError('A Receita Bruta dos últimos 12 meses passa do limite do Simples Nacional ('+money(CONFIG.limiteSimples)+'). Este simulador não se aplica.');el('rbt').focus();return;}
   if(!isFinite(folha)||folha<0){showError('Por favor, informe uma Folha/pró-labore válida.');el('folha').focus();return;}
   if(folha>r){showError('A folha/pró-labore informada não pode ser maior que a Receita Bruta dos últimos 12 meses.');el('folha').focus();return;}
 
   lastState=calcularCenarios(r,folha);
   toggleView(wasMonthly?'monthly':'annual',true);
+  renderRegimes();
 
   var aTotal=lastState.a.Total,vTotal=lastState.v.Total,iTotal=lastState.i.Total,aAnexo=lastState.a.Anexo;
   var idealNome=iTotal>=vTotal?'Anexo III':'Anexo V';
@@ -362,18 +451,60 @@ function calcular(){
       '<br><b>'+(diferencaIdeal>=0?'Economia estimada':'Diferença estimada')+' em relação à situação atual:</b> '+
       money(Math.abs(diferencaIdeal))+' por ano.';
   }
+  if(r>CONFIG.sublimite){
+    result.className='box result warn';
+    result.innerHTML+='<br><b>Atenção:</b> acima de '+money(CONFIG.sublimite)+', o ISS'+(CONFIG.partilha?' e o IBS são pagos':' é pago')+' fora do DAS e não '+(CONFIG.partilha?'entram':'entra')+' nesta conta.';
+  }
   result.dataset.annualCurrent=aTotal;
   result.dataset.annualIdeal=idealTotal;
 }
 
 function limpar(){
-  el('rbt').value='';el('folha').value='';clearError();
+  el('rbt').value='';el('folha').value='';el('compras').value='';clearError();
   lastState=null;
-  ['aReceita','aFolha','aFator','aAnexo','aDas','aInss','aIrrf','aTributos','aLucro','aTotal','vReceita','vPL','vFator','vDas','vInss','vIrrf','vTributos','vLucro','vTotal','iReceita','iFolha','iFator','iDas','iInss','iIrrf','iTributos','iLucro','iTotal'].forEach(function(id){setText(id,'—');});
+  ['aReceita','aFolha','aFator','aAnexo','aDas','aCbsIbs','aInss','aIrrf','aTributos','aLucro','aTotal','vReceita','vPL','vFator','vDas','vCbsIbs','vInss','vIrrf','vTributos','vLucro','vTotal','iReceita','iFolha','iFator','iDas','iCbsIbs','iInss','iIrrf','iTributos','iLucro','iTotal','rDentroDas','rDentroCbs','rDentroTotal','rDentroCredito','rForaDas','rForaCbs','rForaTotal','rForaCredito'].forEach(function(id){setText(id,'—');});
   el('resultado').textContent='Preencha os dados e clique em Calcular comparação.';el('resultado').className='box result';
+  el('rResumo').textContent='Preencha os dados acima e clique em Calcular comparação.';el('rResumo').className='box result';
   el('chartWrap').hidden=true;
   toggleView('annual',true);
   el('rbt').focus();
+}
+
+function renderRegimes(){
+  if(!lastState||!CONFIG.partilha)return;
+  var compras=parseMoney(el('compras').value),resumo=el('rResumo');
+  var ids=['Das','Cbs','Total','Credito'],receita=lastState.a.Receita;
+  function limparTabela(msg){
+    ids.forEach(function(k){setText('rDentro'+k,'—');setText('rFora'+k,'—');});
+    resumo.className='box result warn';resumo.textContent=msg;
+  }
+  if(!isFinite(compras)){limparTabela('Informe um valor válido de compras.');return;}
+  if(receita>CONFIG.sublimite){limparTabela('Acima de R$ 3,6 milhões, o IBS e o ISS já são pagos fora do DAS. Esta comparação não cobre esse caso.');return;}
+  var anexo=lastState.a.Anexo==='Anexo III'?'III':'V';
+  var c=compararRegimes(receita,anexo,Number(el('reducao').value)||0,compras);
+  setText('rAnexo',lastState.a.Anexo);
+  [['rDentro',c.dentro],['rFora',c.fora]].forEach(function(par){
+    setText(par[0]+'Das',money(par[1].das));setText(par[0]+'Cbs',money(par[1].cbsIbs));
+    setText(par[0]+'Total',money(par[1].total));setText(par[0]+'Credito',money(par[1].creditoCliente));
+  });
+  var custo=c.fora.total-c.dentro.total,credito=c.fora.creditoCliente-c.dentro.creditoCliente;
+  resumo.className='box result '+(custo>0?'warn':'good');
+  resumo.textContent=(custo>0?'Por fora, a empresa paga '+money(custo)+' a mais por ano':'Por fora, a empresa paga '+money(-custo)+' a menos por ano')+
+    ' e o cliente que é empresa recebe '+money(credito)+' a mais em crédito.'+
+    (custo>0?' Só compensa se esses clientes aceitarem pagar mais pelo crédito.':'');
+}
+
+function selecionarAno(ano){
+  CONFIG=TABELAS[ano];
+  el('ano').value=String(ano);
+  var tem=!!CONFIG.partilha,linhas=document.querySelectorAll('.so2027');
+  for(var i=0;i<linhas.length;i++)linhas[i].hidden=!tem;
+  setText('anoHint',ano>=2027?
+    'Para apurações de 2027, os 12 meses terminam um mês antes. Exemplo: para março de 2027, some fevereiro de 2026 a janeiro de 2027. Vale para a receita e para a folha.':
+    'Some os 12 meses anteriores ao mês da apuração.');
+  setText('salarioMinimo',money(CONFIG.salarioMinimo)+'/mês');
+  var anoAtual=new Date().getFullYear();
+  setText('vigencia',CONFIG.aviso+(anoAtual>CONFIG.ano?' Estamos em '+anoAtual+': confira os valores antes de usar o resultado.':''));
 }
 
 function toggleView(mode,force){
@@ -409,7 +540,16 @@ el('btnTema').addEventListener('click',function(){
   try{localStorage.setItem(THEME_KEY,proximo);}catch(e){}
 });
 
-['rbt','folha'].forEach(function(id){el(id).addEventListener('blur',function(){if(this.value)formatInput(this);});el(id).addEventListener('focus',function(){this.select();});});
+var ANOS=Object.keys(TABELAS).map(Number);
+selecionarAno(Math.min(Math.max(new Date().getFullYear(),ANOS[0]),ANOS[ANOS.length-1]));
+el('ano').addEventListener('change',function(){
+  selecionarAno(Number(this.value));
+  if(lastState)calcular();
+});
+el('reducao').addEventListener('change',renderRegimes);
+el('compras').addEventListener('input',renderRegimes);
+
+['rbt','folha','compras'].forEach(function(id){el(id).addEventListener('blur',function(){if(this.value)formatInput(this);});el(id).addEventListener('focus',function(){this.select();});});
 el('formCalculo').addEventListener('submit',function(e){e.preventDefault();calcular();});
 el('limpar').addEventListener('click',limpar);
 })();
