@@ -39,6 +39,9 @@ Em seguida, clique em **Calcular comparação**.
 
 O simulador apresenta três referências:
 
+Quando a receita não cobre os tributos e o pró-labore, o valor residual fica
+negativo: é o que falta para fechar a conta.
+
 ### Situação atual
 
 Utiliza os valores informados pelo usuário para calcular o Fator R atual
@@ -53,11 +56,15 @@ Considera:
 - INSS e IRRF estimados sobre o pró-labore;
 - valor residual após tributos e pró-labore.
 
+Com receita de até cerca de R$ 69 mil (2026) ou R$ 75 mil (2027) em 12 meses, 1 salário
+mínimo já chega a 28% de Fator R. Nesse caso o simulador diz que o cenário não se
+aplica e não o compara.
+
 ### Anexo III
 
 Considera:
 
-- Fator R fixado em **28%**;
+- Fator R de **28%**, com pró-labore nunca abaixo de 1 salário mínimo por mês;
 - cálculo automático do pró-labore/folha anual necessário para atingir
     esse percentual;
 - cálculo do DAS pelo Anexo III;
@@ -76,13 +83,13 @@ Fator R = Folha dos últimos 12 meses / Receita Bruta dos últimos 12 meses
 No simulador, o cenário do Anexo III considera:
 
 ``` text
-Fator R = 28%
+Fator R = 28% (ou mais, se 1 salário mínimo por mês já passar disso)
 ```
 
 e calcula automaticamente o valor anual necessário de folha/pró-labore:
 
 ``` text
-Folha necessária = Receita Bruta 12m × 28%
+Folha necessária = o maior entre Receita Bruta 12m × 28% e 12 salários mínimos
 ```
 
 ## Importante
