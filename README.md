@@ -14,6 +14,8 @@ R, pró-labore, DAS, INSS e IRRF.
 - Cálculo do DAS anual para os Anexos III e V.
 - Cálculo estimado de INSS sobre pró-labore.
 - Cálculo estimado de IRRF.
+- Tabelas de **2026 e 2027**, com a CBS e o IBS incluídos no DAS.
+- Comparação entre pagar CBS e IBS **dentro ou fora do DAS** em 2027.
 - Cenário Anexo V utilizando **1 salário mínimo de pró-labore**.
 - Cenário Anexo III calculando automaticamente o pró-labore necessário
     para atingir **28% de Fator R**.
@@ -128,6 +130,57 @@ toda a lógica da aplicação.
 > **Atenção:** os parâmetros devem ser conferidos e atualizados conforme
 > a legislação vigente antes de utilizar o simulador para planejamento
 > tributário real.
+
+O simulador tem tabelas de **2026** e de **2027** e abre no ano do calendário.
+Receita acima de R$ 4,8 milhões em 12 meses é recusada, porque passa do limite
+do Simples Nacional.
+
+## O que muda em 2027
+
+Conferido em 30/12/2026.
+
+| Item | 2026 | 2027 |
+|---|---|---|
+| Total do DAS até R$ 3,6 milhões | tabela atual | igual |
+| Alíquota da 6ª faixa | III 33%, V 30,5% | III 32,9%, V 30,4% |
+| Dentro do DAS | PIS e Cofins | CBS e IBS no lugar deles |
+| Salário mínimo | R$ 1.621 | [R$ 1.743](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13219.htm) |
+| Teto do INSS | R$ 8.475,55 | sai em janeiro; o simulador usa o de 2026 |
+| Tabela do IRRF | atual | sem mudança |
+| Janela do Fator R | 12 meses até o mês anterior | [termina um mês antes](https://www.contabilizei.com.br/reforma-tributaria/artigo/fator-r-na-reforma-tributaria/) |
+
+- **Partilha do DAS:** as partes da CBS e do IBS vêm das tabelas de 2027 e 2028
+  ([fonte](https://mentorfiscal.com.br/tabelas-simples-nacional-2027-2028/),
+  [conferência](https://cotejofiscal.com.br/tabelas-simples-nacional-2027-2028)).
+- **Início em 1º de março de 2027:** vem de uma
+  [decisão do STF](https://informativos.cesarcostaadv.com.br/stf-homologa-adiamento-cbs-ibs-marco-2027/)
+  que ainda depende do plenário. Até o fim de fevereiro valem PIS e Cofins. O
+  total do DAS até R$ 3,6 milhões não muda por isso.
+- **CBS e IBS por fora:** a empresa pode pagar os dois
+  [pelo regime regular](https://www.barbieriadvogados.com/regime-regular-ibs-cbs-simples-nacional/).
+  O simulador compara os dois caminhos com o mesmo preço final para o cliente,
+  usando CBS de 10,4% ([referência de 10,5%](https://www12.senado.leg.br/noticias/materias/2026/12/09/senado-fixa-em-10-5-a-aliquota-de-referencia-da-cbs-novo-tributo-para-2027)
+  menos 0,1 ponto) e IBS de 0,1%.
+
+### O que não está na conta
+
+- Acima de R$ 3,6 milhões, o ISS e, em 2027, o IBS são pagos fora do DAS.
+- Na comparação por fora, o ISS não é descontado da base da CBS e do IBS. O
+  valor por fora fica um pouco acima do real.
+- O IR de 10% na fonte sobre lucros acima de R$ 50 mil por mês (Lei 15.270/2025).
+
+As tabelas e a janela do Fator R foram lidas em sites especializados, não no
+texto da lei. Confira com o contador antes de usar.
+
+## Testes
+
+``` bash
+node --test
+```
+
+Os testes leem o próprio `index.html` e conferem DAS, INSS, IRRF, Fator R, os
+três cenários e a CBS e o IBS de 2027. Eles não dizem se as tabelas ainda valem: isso exige conferir a
+fonte oficial.
 
 ## Privacidade
 
