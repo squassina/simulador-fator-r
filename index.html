@@ -131,6 +131,7 @@ tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.resul
 <article class="box" aria-labelledby="vTitulo">
 <h3 id="vTitulo">Anexo V</h3>
 <p><b>Hipótese:</b> 1 salário mínimo de pró-labore + retirada do valor residual.</p>
+<p class="note" id="vAviso"></p>
 <table><tbody>
 <tr><td>Receita Bruta</td><td id="vReceita">—</td></tr>
 <tr><td>Pró-labore</td><td id="vPL">—</td></tr>
@@ -147,7 +148,7 @@ tbody tr.total td{font-weight:bold}.result{margin-top:14px;font-size:16px}.resul
 
 <article class="box" aria-labelledby="iTitulo">
 <h3 id="iTitulo">Anexo III</h3>
-<p><b>Hipótese:</b> Fator R fixado em 28%. O pró-labore/folha é calculado automaticamente.</p>
+<p><b>Hipótese:</b> Fator R de 28%, ou mais quando 1 salário mínimo por mês já passa disso. O pró-labore/folha é calculado automaticamente.</p>
 <table><tbody>
 <tr><td>Receita Bruta</td><td id="iReceita">—</td></tr>
 <tr><td>Pró-labore</td><td id="iFolha">—</td></tr>
@@ -345,25 +346,25 @@ function calcularCenarios(r,folha){
   var aInss=inssMensal(aPL/12)*12;
   var aIrrf=irrfMensal(aPL/12)*12;
   var aTributos=aTax.tax+aInss+aIrrf;
-  var aLucro=Math.max(0,r-aTax.tax-aPL-aInss-aIrrf);
+  var aLucro=r-aTax.tax-aPL-aInss-aIrrf; // negativo quando a receita não cobre tributos e pró-labore
   var aTotal=aLucro+aPL;
 
-  // Anexo V — lógica preservada da V6.
+  // Anexo V: com receita baixa, 1 salário mínimo já chega a 28% e este cenário deixa de existir.
   var vPL=CONFIG.salarioMinimo*12;
   var vFator=vPL/r;
   var vTax=dasAnual(r,CONFIG.anexos.V);
   var vInss=inssMensal(CONFIG.salarioMinimo)*12;
   var vIrrf=irrfMensal(CONFIG.salarioMinimo)*12;
-  var vLucro=Math.max(0,r-vTax.tax-vPL-vInss-vIrrf);
+  var vLucro=r-vTax.tax-vPL-vInss-vIrrf;
   var vTributos=vTax.tax+vInss+vIrrf;
   var vTotal=vLucro+vPL;
 
-  // Anexo III — lógica preservada da V6.
-  var iPL=CONFIG.fatorRMinimo*r;
+  // Anexo III: o necessário para 28%, nunca abaixo de 1 salário mínimo por mês.
+  var iPL=Math.max(CONFIG.fatorRMinimo*r,vPL);
   var iTax=dasAnual(r,CONFIG.anexos.III);
   var iInss=inssMensal(iPL/12)*12;
   var iIrrf=irrfMensal(iPL/12)*12;
-  var iLucro=Math.max(0,r-iTax.tax-iPL-iInss-iIrrf);
+  var iLucro=r-iTax.tax-iPL-iInss-iIrrf;
   var iTributos=iTax.tax+iInss+iIrrf;
   var iTotal=iLucro+iPL;
 
@@ -371,8 +372,8 @@ function calcularCenarios(r,folha){
 
   return{
     a:{Receita:r,Folha:folha,Fator:aFator,Anexo:aAnexo,Das:aTax.tax,CbsIbs:incluidos(aAnexo==='Anexo III'?'III':'V'),Inss:aInss,Irrf:aIrrf,Tributos:aTributos,Lucro:aLucro,Total:aTotal},
-    v:{Receita:r,PL:vPL,Fator:vFator,Das:vTax.tax,CbsIbs:incluidos('V'),Inss:vInss,Irrf:vIrrf,Tributos:vTributos,Lucro:vLucro,Total:vTotal},
-    i:{Receita:r,Folha:iPL,Fator:CONFIG.fatorRMinimo,Das:iTax.tax,CbsIbs:incluidos('III'),Inss:iInss,Irrf:iIrrf,Tributos:iTributos,Lucro:iLucro,Total:iTotal}
+    v:{Aplicavel:vFator<CONFIG.fatorRMinimo,Receita:r,PL:vPL,Fator:vFator,Das:vTax.tax,CbsIbs:incluidos('V'),Inss:vInss,Irrf:vIrrf,Tributos:vTributos,Lucro:vLucro,Total:vTotal},
+    i:{Receita:r,Folha:iPL,Fator:iPL/r,Das:iTax.tax,CbsIbs:incluidos('III'),Inss:iInss,Irrf:iIrrf,Tributos:iTributos,Lucro:iLucro,Total:iTotal}
   };
 }
 
@@ -382,12 +383,13 @@ function renderEstado(mode){
   var factor=mode==='monthly'?1/12:1;
   ['a','v','i'].forEach(function(prefix){
     var dados=lastState[prefix],saida={};
-    CAMPOS_MONETARIOS[prefix].forEach(function(key){saida[key]=money(dados[key]*factor);});
+    CAMPOS_MONETARIOS[prefix].forEach(function(key){saida[key]=dados.Aplicavel===false?'—':money(dados[key]*factor);});
     renderCenario(prefix,saida);
   });
   setText('aFator',pct(lastState.a.Fator));
   setText('aAnexo',lastState.a.Anexo);
-  setText('vFator',pct(lastState.v.Fator));
+  setText('vFator',lastState.v.Aplicavel?pct(lastState.v.Fator):'—');
+  setText('vAviso',lastState.v.Aplicavel?'':'Não se aplica a esta receita: 1 salário mínimo de pró-labore já dá Fator R de '+pct(lastState.v.Fator)+', o que leva ao Anexo III.');
   setText('iFator',pct(lastState.i.Fator));
   desenharGrafico(mode);
 }
@@ -399,9 +401,9 @@ function desenharGrafico(mode){
   var factor=mode==='monthly'?1/12:1;
   var itens=[
     {label:'Atual ('+lastState.a.Anexo+')',valor:lastState.a.Total*factor,cor:'var(--chart-atual)'},
-    {label:'Anexo III',valor:lastState.i.Total*factor,cor:'var(--chart-iii)'},
-    {label:'Anexo V',valor:lastState.v.Total*factor,cor:'var(--chart-v)'}
+    {label:'Anexo III',valor:lastState.i.Total*factor,cor:'var(--chart-iii)'}
   ];
+  if(lastState.v.Aplicavel)itens.push({label:'Anexo V',valor:lastState.v.Total*factor,cor:'var(--chart-v)'});
   var max=Math.max.apply(null,itens.map(function(it){return it.valor;}))||1;
   var chartW=600,chartH=200,barW=120,gap=60,baseY=170,top=24;
   var partes=[
@@ -434,7 +436,7 @@ function calcular(){
   toggleView(wasMonthly?'monthly':'annual',true);
   renderRegimes();
 
-  var aTotal=lastState.a.Total,vTotal=lastState.v.Total,iTotal=lastState.i.Total,aAnexo=lastState.a.Anexo;
+  var aTotal=lastState.a.Total,vTotal=lastState.v.Aplicavel?lastState.v.Total:-Infinity,iTotal=lastState.i.Total,aAnexo=lastState.a.Anexo;
   var idealNome=iTotal>=vTotal?'Anexo III':'Anexo V';
   var idealTotal=Math.max(iTotal,vTotal);
   var diferencaIdeal=idealTotal-aTotal;
@@ -445,11 +447,18 @@ function calcular(){
   if(jaEhIdeal){
     result.innerHTML='<b>Você já está no cenário ideal:</b> '+aAnexo+' <span class="badge good">✓</span>'+
       '<br>Considerando as premissas informadas, não há economia adicional estimada com a troca de enquadramento.';
+  }else if(diferencaIdeal<0){
+    result.innerHTML='<b>A situação atual já rende mais que os cenários simulados:</b> '+money(-diferencaIdeal)+' por ano acima do melhor deles ('+idealNome+').'+
+      '<br>Os cenários supõem pelo menos 1 salário mínimo de pró-labore por mês. Confirme com o contador se a folha informada atende às regras.';
   }else{
     result.innerHTML='<b>Cenário ideal:</b> '+idealNome+
       ' <span class="badge '+(diferencaIdeal>=0?'good':'warn')+'">'+pct(percentual)+'</span>'+
       '<br><b>'+(diferencaIdeal>=0?'Economia estimada':'Diferença estimada')+' em relação à situação atual:</b> '+
       money(Math.abs(diferencaIdeal))+' por ano.';
+  }
+  if(lastState.a.Lucro<0){
+    result.className='box result warn';
+    result.innerHTML+='<br><b>Atenção:</b> a receita não cobre a folha/pró-labore e os tributos da situação atual. Faltam '+money(-lastState.a.Lucro)+' por ano.';
   }
   if(r>CONFIG.sublimite){
     result.className='box result warn';
@@ -465,6 +474,7 @@ function limpar(){
   ['aReceita','aFolha','aFator','aAnexo','aDas','aCbsIbs','aInss','aIrrf','aTributos','aLucro','aTotal','vReceita','vPL','vFator','vDas','vCbsIbs','vInss','vIrrf','vTributos','vLucro','vTotal','iReceita','iFolha','iFator','iDas','iCbsIbs','iInss','iIrrf','iTributos','iLucro','iTotal','rDentroDas','rDentroCbs','rDentroTotal','rDentroCredito','rForaDas','rForaCbs','rForaTotal','rForaCredito'].forEach(function(id){setText(id,'—');});
   el('resultado').textContent='Preencha os dados e clique em Calcular comparação.';el('resultado').className='box result';
   el('rResumo').textContent='Preencha os dados acima e clique em Calcular comparação.';el('rResumo').className='box result';
+  setText('vAviso','');
   el('chartWrap').hidden=true;
   toggleView('annual',true);
   el('rbt').focus();

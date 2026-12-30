@@ -86,6 +86,45 @@ test('every scenario adds up to the revenue', () => {
   for (const s of Object.values(result)) near(s.Tributos + s.Total, 600000);
 });
 
+test('totals never exceed the revenue, even when it does not cover the costs', () => {
+  for (const [revenue, payroll] of [[15000, 0], [15000, 15000], [60000, 0], [600000, 600000], [4800000, 0]]) {
+    for (const a of [app, load(2027)]) {
+      const { a: current, v, i } = a.calcularCenarios(revenue, payroll);
+      for (const s of [current, v, i]) near(s.Tributos + s.Total, revenue);
+    }
+  }
+  assert.ok(app.calcularCenarios(15000, 15000).a.Lucro < 0);
+});
+
+test('Anexo V does not apply when one minimum wage already reaches 28%', () => {
+  const limit = (1621 * 12) / 0.28;
+  assert.equal(app.calcularCenarios(limit - 1, 0).v.Aplicavel, false);
+  assert.equal(app.calcularCenarios(limit + 1, 0).v.Aplicavel, true);
+  const low = app.calcularCenarios(60000, 0).i;
+  near(low.Folha, 1621 * 12);
+  near(low.Das, 3600);
+  near(low.Fator, 0.3242);
+
+  const page = load(2026);
+  page.submit('60.000,00', '0');
+  assert.equal(page.nodes.vDas.textContent, '—');
+  assert.match(page.nodes.vAviso.textContent, /32,42%/);
+  assert.match(page.nodes.resultado.innerHTML, /Anexo III/);
+  assert.doesNotMatch(page.nodes.chartSvg.innerHTML, /Anexo V</);
+  page.submit('600.000,00', '100.000,00');
+  assert.equal(page.nodes.vAviso.textContent, '');
+  assert.match(page.nodes.chartSvg.innerHTML, /Anexo V</);
+});
+
+test('does not promise savings when the current situation is already better', () => {
+  const page = load(2026);
+  page.submit('15.000,00', '0');
+  assert.match(page.nodes.resultado.innerHTML, /situação atual já rende mais/);
+  assert.doesNotMatch(page.nodes.resultado.innerHTML, /Economia/);
+  page.submit('100.000,00', '100.000,00');
+  assert.match(page.nodes.resultado.innerHTML, /a receita não cobre/);
+});
+
 test('refuses revenue above the Simples Nacional limit', () => {
   const page = load(2026);
   page.submit('4.800.000,01', '0');
